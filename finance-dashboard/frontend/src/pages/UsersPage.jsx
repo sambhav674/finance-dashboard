@@ -3,46 +3,11 @@ import client from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 function RoleBadge({ role }) {
-  const colors = {
-    admin: 'rgba(99,102,241,0.2)',
-    analyst: 'rgba(245,158,11,0.2)',
-    viewer: 'rgba(255,255,255,0.08)',
-  };
-  const fg = { admin: 'var(--accent)', analyst: 'var(--amber)', viewer: 'var(--text-muted)' };
-  return (
-    <span
-      style={{
-        padding: '0.2rem 0.5rem',
-        borderRadius: 6,
-        fontSize: '0.7rem',
-        fontWeight: 700,
-        textTransform: 'uppercase',
-        background: colors[role] || colors.viewer,
-        color: fg[role] || fg.viewer,
-      }}
-    >
-      {role}
-    </span>
-  );
+  return <span className={`role-badge ${role}`}>{role}</span>;
 }
 
 function StatusBadge({ status }) {
-  const active = status === 'active';
-  return (
-    <span
-      style={{
-        padding: '0.2rem 0.5rem',
-        borderRadius: 6,
-        fontSize: '0.7rem',
-        fontWeight: 700,
-        textTransform: 'uppercase',
-        background: active ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
-        color: active ? 'var(--green)' : 'var(--red)',
-      }}
-    >
-      {status}
-    </span>
-  );
+  return <span className={`status-dot ${status}`}>{status}</span>;
 }
 
 export default function UsersPage() {
@@ -106,30 +71,19 @@ export default function UsersPage() {
   };
 
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
-        <h1 style={{ margin: 0, fontSize: '1.75rem' }}>Users</h1>
-        <button
-          type="button"
-          onClick={() => setAddOpen(true)}
-          style={{
-            padding: '0.55rem 1rem',
-            borderRadius: 8,
-            border: 'none',
-            background: 'var(--accent)',
-            color: '#fff',
-            fontWeight: 600,
-          }}
-        >
+    <div className="page-enter">
+      <div className="records-header">
+        <h1 className="records-title">Users</h1>
+        <button type="button" onClick={() => setAddOpen(true)} className="btn-primary">
           Add user
         </button>
       </div>
 
-      {error && <p style={{ color: 'var(--red)' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--expense)' }}>{error}</p>}
       {loading ? (
-        <p style={{ color: 'var(--text-muted)' }}>Loading…</p>
+        <p style={{ color: 'var(--text2)' }}>Loading…</p>
       ) : (
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+        <div className="table-card">
           <div style={{ overflowX: 'auto' }}>
             <table>
               <thead>
@@ -144,7 +98,7 @@ export default function UsersPage() {
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td style={{ fontWeight: 600 }}>{u.name}</td>
+                    <td className="td-amount">{u.name}</td>
                     <td>{u.email}</td>
                     <td>
                       <RoleBadge role={u.role} />
@@ -155,37 +109,15 @@ export default function UsersPage() {
                     <td>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                         {u.id === me?.id ? (
-                          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>—</span>
+                          <span className="pagination-info">—</span>
                         ) : (
                           <>
-                            <select
-                              value={u.role}
-                              onChange={(e) => changeRole(u.id, e.target.value)}
-                              style={{
-                                padding: '0.35rem 0.5rem',
-                                borderRadius: 8,
-                                border: '1px solid var(--border)',
-                                background: 'var(--bg)',
-                                color: 'var(--text)',
-                                fontSize: '0.8rem',
-                              }}
-                            >
+                            <select value={u.role} onChange={(e) => changeRole(u.id, e.target.value)}>
                               <option value="viewer">viewer</option>
                               <option value="analyst">analyst</option>
                               <option value="admin">admin</option>
                             </select>
-                            <button
-                              type="button"
-                              onClick={() => changeStatus(u.id, u.status === 'active' ? 'inactive' : 'active')}
-                              style={{
-                                padding: '0.35rem 0.65rem',
-                                borderRadius: 8,
-                                border: '1px solid var(--border)',
-                                background: 'transparent',
-                                color: 'var(--text-muted)',
-                                fontSize: '0.8rem',
-                              }}
-                            >
+                            <button type="button" onClick={() => changeStatus(u.id, u.status === 'active' ? 'inactive' : 'active')} className="btn-outline btn-sm">
                               {u.status === 'active' ? 'Deactivate' : 'Activate'}
                             </button>
                           </>
@@ -201,136 +133,38 @@ export default function UsersPage() {
       )}
 
       {addOpen && (
-        <div
-          role="presentation"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.65)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: 16,
-          }}
-          onClick={() => setAddOpen(false)}
-        >
-          <div
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 12,
-              padding: '1.5rem',
-              width: '100%',
-              maxWidth: 420,
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 style={{ margin: '0 0 1rem' }}>Add user</h2>
+        <div role="presentation" className="modal-overlay" onClick={() => setAddOpen(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Add user</h3>
+              <button type="button" className="modal-close" onClick={() => setAddOpen(false)}>×</button>
+            </div>
             <form onSubmit={createUser}>
-              <label style={{ display: 'block', marginBottom: '0.65rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Name
-                <input
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    marginTop: 4,
-                    padding: '0.55rem',
-                    borderRadius: 8,
-                    border: '1px solid var(--border)',
-                    background: 'var(--bg)',
-                    color: 'var(--text)',
-                  }}
-                />
+              <label className="form-group">
+                <span className="form-label">Name</span>
+                <input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
               </label>
-              <label style={{ display: 'block', marginBottom: '0.65rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Email
-                <input
-                  required
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    marginTop: 4,
-                    padding: '0.55rem',
-                    borderRadius: 8,
-                    border: '1px solid var(--border)',
-                    background: 'var(--bg)',
-                    color: 'var(--text)',
-                  }}
-                />
+              <label className="form-group">
+                <span className="form-label">Email</span>
+                <input required type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
               </label>
-              <label style={{ display: 'block', marginBottom: '0.65rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Password
-                <input
-                  required
-                  type="password"
-                  minLength={6}
-                  value={form.password}
-                  onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    marginTop: 4,
-                    padding: '0.55rem',
-                    borderRadius: 8,
-                    border: '1px solid var(--border)',
-                    background: 'var(--bg)',
-                    color: 'var(--text)',
-                  }}
-                />
+              <label className="form-group">
+                <span className="form-label">Password</span>
+                <input required type="password" minLength={6} value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} />
               </label>
-              <label style={{ display: 'block', marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Role
-                <select
-                  value={form.role}
-                  onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    marginTop: 4,
-                    padding: '0.55rem',
-                    borderRadius: 8,
-                    border: '1px solid var(--border)',
-                    background: 'var(--bg)',
-                    color: 'var(--text)',
-                  }}
-                >
+              <label className="form-group">
+                <span className="form-label">Role</span>
+                <select value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}>
                   <option value="viewer">viewer</option>
                   <option value="analyst">analyst</option>
                   <option value="admin">admin</option>
                 </select>
               </label>
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-                <button
-                  type="button"
-                  onClick={() => setAddOpen(false)}
-                  style={{
-                    padding: '0.5rem 1rem',
-                    borderRadius: 8,
-                    border: '1px solid var(--border)',
-                    background: 'transparent',
-                    color: 'var(--text)',
-                  }}
-                >
+              <div className="modal-footer">
+                <button type="button" onClick={() => setAddOpen(false)} className="btn-outline">
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  style={{
-                    padding: '0.5rem 1rem',
-                    borderRadius: 8,
-                    border: 'none',
-                    background: 'var(--accent)',
-                    color: '#fff',
-                    fontWeight: 600,
-                  }}
-                >
+                <button type="submit" className="btn-primary">
                   Create
                 </button>
               </div>

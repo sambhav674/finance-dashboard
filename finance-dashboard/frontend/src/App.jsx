@@ -10,7 +10,7 @@ function PrivateRoute({ children }) {
   const { isAuthenticated, ready } = useAuth();
   if (!ready) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', color: 'var(--text-muted)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', color: 'var(--text2)' }}>
         Loading…
       </div>
     );
