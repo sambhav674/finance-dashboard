@@ -34,120 +34,47 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 24,
-        background: 'var(--bg)',
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 400,
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 16,
-          padding: '2rem',
-        }}
-      >
-        <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '1.5rem', marginBottom: '0.25rem', textAlign: 'center' }}>
-          Safe Finance
-        </div>
-        <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.5rem' }}>Sign in to continue</p>
+    <div className="auth-page">
+      <div className="tile" style={{ width: 60, height: 60, top: '12%', left: '8%' }} />
+      <div className="tile" style={{ width: 30, height: 30, top: '25%', left: '18%' }} />
+      <div className="tile" style={{ width: 80, height: 80, top: '15%', right: '10%' }} />
+      <div className="tile" style={{ width: 40, height: 40, top: '40%', right: '20%' }} />
+      <div className="tile" style={{ width: 50, height: 50, top: '60%', left: '5%' }} />
+      <div className="tile" style={{ width: 25, height: 25, top: '70%', right: '8%' }} />
 
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginBottom: '1.25rem' }}>
-          {[
-            { label: 'Admin', email: 'admin@demo.com', pass: 'admin123' },
-            { label: 'Analyst', email: 'analyst@demo.com', pass: 'analyst123' },
-            { label: 'Viewer', email: 'viewer@demo.com', pass: 'viewer123' },
-          ].map((d) => (
-            <button
-              key={d.label}
-              type="button"
-              onClick={() => fillDemo(d.email, d.pass)}
-              style={{
-                padding: '0.35rem 0.75rem',
-                borderRadius: 999,
-                border: '1px solid var(--border)',
-                background: 'var(--bg)',
-                color: 'var(--text-muted)',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-              }}
-            >
-              {d.label}
-            </button>
-          ))}
-        </div>
+      
 
-        <form onSubmit={onSubmit}>
-          {error && (
-            <div style={{ marginBottom: 12, padding: '0.6rem 0.75rem', borderRadius: 8, background: 'rgba(239,68,68,0.12)', color: 'var(--red)', fontSize: '0.85rem' }}>
-              {error}
-            </div>
-          )}
-          <label style={{ display: 'block', marginBottom: '0.75rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            Email
-            <input
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              style={{
-                display: 'block',
-                width: '100%',
-                marginTop: 6,
-                padding: '0.65rem 0.75rem',
-                borderRadius: 8,
-                border: '1px solid var(--border)',
-                background: 'var(--bg)',
-                color: 'var(--text)',
-              }}
-            />
-          </label>
-          <label style={{ display: 'block', marginBottom: '1.25rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            Password
+      <div className="auth-hero">
+        <h1>Safe Finance</h1>
+        <p>Track smarter. Spend wiser. Live better</p>
+        <form onSubmit={onSubmit} style={{ width: '100%', display: 'contents' }}>
+          {error && <div className="auth-error">{error}</div>}
+          <div className="auth-form-row">
+            <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="Email" />
+            <button type="submit" disabled={loading}>{loading ? 'Signing in…' : 'Log in'}</button>
+          </div>
+          <div className="auth-password-row">
             <input
               type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              style={{
-                display: 'block',
-                width: '100%',
-                marginTop: 6,
-                padding: '0.65rem 0.75rem',
-                borderRadius: 8,
-                border: '1px solid var(--border)',
-                background: 'var(--bg)',
-                color: 'var(--text)',
-              }}
+              placeholder="Password"
             />
-          </label>
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              width: '100%',
-              padding: '0.7rem',
-              borderRadius: 8,
-              border: 'none',
-              background: 'var(--accent)',
-              color: '#fff',
-              fontWeight: 700,
-              fontSize: '0.95rem',
-              opacity: loading ? 0.7 : 1,
-            }}
-          >
-            {loading ? 'Signing in…' : 'Log in'}
-          </button>
+          </div>
         </form>
+        <div className="demo-pills">
+          {[
+            { label: 'Admin', email: 'admin@demo.com', pass: 'admin123' },
+            { label: 'Analyst', email: 'analyst@demo.com', pass: 'analyst123' },
+            { label: 'Viewer', email: 'viewer@demo.com', pass: 'viewer123' },
+          ].map((d) => (
+            <button key={d.label} type="button" onClick={() => fillDemo(d.email, d.pass)} className="demo-pill">
+              {d.label}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

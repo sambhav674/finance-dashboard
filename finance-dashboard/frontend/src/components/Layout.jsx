@@ -1,19 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-
-const linkStyle = ({ isActive }) => ({
-  display: 'block',
-  padding: '0.6rem 1rem',
-  borderRadius: 8,
-  color: isActive ? 'var(--text)' : 'var(--text-muted)',
-  background: isActive ? 'var(--accent-dim)' : 'transparent',
-  fontWeight: isActive ? 600 : 500,
-  textDecoration: 'none',
-  border: '1px solid ' + (isActive ? 'rgba(99,102,241,0.35)' : 'transparent'),
-});
+import { useTheme } from '../context/ThemeContext.jsx';
 
 export default function Layout() {
   const { user, logout, canDo } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const initials = user?.name
     ? user.name
         .split(/\s+/)
@@ -24,89 +15,55 @@ export default function Layout() {
     : '?';
 
   return (
-    <div style={{ display: 'flex', minHeight: '100%' }}>
-      <aside
-        style={{
-          width: 'var(--sidebar-w)',
-          flexShrink: 0,
-          background: 'var(--surface)',
-          borderRight: '1px solid var(--border)',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '1.25rem 0.75rem',
-        }}
-      >
-        <div style={{ padding: '0 0.75rem 1.5rem', fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '1.15rem' }}>
-          Safe Finance
-        </div>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <NavLink to="/" end style={linkStyle}>
-            Dashboard
+    <div className="app-layout">
+      <aside className="sidebar">
+        <div className="sidebar-logo">⬡</div>
+        <NavLink to="/" end data-label="Dashboard" className={({ isActive }) => `nav-icon-btn${isActive ? ' active' : ''}`}>
+          ⊞
+        </NavLink>
+        <NavLink to="/records" data-label="Records" className={({ isActive }) => `nav-icon-btn${isActive ? ' active' : ''}`}>
+          ◈
+        </NavLink>
+        {canDo('manageUsers') && (
+          <NavLink to="/users" data-label="Users" className={({ isActive }) => `nav-icon-btn${isActive ? ' active' : ''}`}>
+            ◉
           </NavLink>
-          <NavLink to="/records" style={linkStyle}>
-            Records
-          </NavLink>
-          {canDo('manageUsers') && (
-            <NavLink to="/users" style={linkStyle}>
-              Users
-            </NavLink>
-          )}
-        </nav>
-        <div style={{ marginTop: 'auto', paddingTop: '1.5rem' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '0.5rem 0.75rem',
-              borderRadius: 10,
-              border: '1px solid var(--border)',
-              marginBottom: 10,
-            }}
-          >
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: '50%',
-                background: 'var(--accent-dim)',
-                color: 'var(--accent)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-              }}
+        )}
+        <div className="sidebar-spacer" />
+        <div className="sidebar-avatar">{initials}</div>
+        <button type="button" onClick={logout} className="btn-outline btn-sm logout-btn">
+          ↩
+        </button>
+      </aside>
+      <div className="main-shell">
+        <header className="page-header">
+          <div className="header-date">
+            {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}
+          </div>
+          <div className="header-right">
+            <button
+              type="button"
+              className="header-icon-btn"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
-              {initials}
-            </div>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {user?.name}
+              {theme === 'dark' ? '☀️' : '🌙'}
+            </button>
+            <div className="header-icon-btn" aria-hidden>🔔</div>
+            <div className="header-user">
+              <div className="sidebar-avatar">{initials}</div>
+              <div className="header-user-info">
+                <div className="header-user-name">{user?.name}</div>
+                <div className="header-user-email">{user?.email}</div>
               </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'capitalize' }}>{user?.role}</div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={logout}
-            style={{
-              width: '100%',
-              padding: '0.55rem',
-              borderRadius: 8,
-              border: '1px solid var(--border)',
-              background: 'transparent',
-              color: 'var(--text-muted)',
-              fontSize: '0.875rem',
-            }}
-          >
-            Log out
-          </button>
-        </div>
-      </aside>
-      <main style={{ flex: 1, padding: '1.75rem 2rem', overflow: 'auto' }}>
-        <Outlet />
-      </main>
+        </header>
+        <main className="page-content">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }
